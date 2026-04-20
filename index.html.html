@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aiRica — 13-Step Capstone Exercise</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a1a; padding: 1.5rem; min-height: 100vh; }
+.wrap { max-width: 700px; margin: 0 auto; }
+.scenario-banner { background: #042C53; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+.s-title { font-size: 12px; font-weight: 500; color: #B5D4F4; margin-bottom: 5px; }
+.s-name { font-size: 18px; font-weight: 500; color: #fff; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: rgba(255,255,255,0.14); color: #E6F1FB; }
+.timer-row { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 12px; padding: 0.75rem 1.25rem; margin-bottom: 1.25rem; border: 0.5px solid #ddd; flex-wrap: wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.t-disp { font-size: 26px; font-weight: 500; color: #1a1a1a; font-variant-numeric: tabular-nums; min-width: 72px; }
+.t-lbl { font-size: 11px; color: #888; }
+.phase-nav { display: flex; gap: 5px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.pnav { padding: 5px 11px; border-radius: 8px; border: 0.5px solid #ccc; font-size: 11px; cursor: pointer; background: #fff; color: #555; transition: background 0.15s; }
+.pnav.active { background: #042C53; color: #B5D4F4; border-color: #185FA5; }
+.pnav:hover:not(.active) { background: #f0efe9; }
+.phase-card { background: #fff; border: 0.5px solid #ddd; border-radius: 12px; padding: 1.25rem; margin-bottom: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.ph-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 0.875rem; }
+.ph-title { font-size: 15px; font-weight: 500; color: #1a1a1a; margin-bottom: 2px; }
+.ph-sub { font-size: 12px; color: #888; }
+.tbadge { font-size: 11px; padding: 3px 9px; border-radius: 8px; white-space: nowrap; font-weight: 500; }
+.tb-blue { background: #E6F1FB; color: #0C447C; }
+.tb-amber { background: #FAEEDA; color: #633806; }
+.tb-teal { background: #E1F5EE; color: #085041; }
+.tb-green { background: #EAF3DE; color: #27500A; }
+.task-list { list-style: none; }
+.task-item { display: flex; gap: 9px; padding: 8px 0; border-top: 0.5px solid #eee; font-size: 13px; color: #1a1a1a; line-height: 1.55; align-items: flex-start; }
+.task-item:first-child { border-top: none; padding-top: 0; }
+.t-check { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid #bbb; cursor: pointer; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.12s; background: #fff; }
+.t-check.done { background: #1D9E75; border-color: #1D9E75; }
+.t-body.done { color: #aaa; text-decoration: line-through; }
+.t-step { font-size: 10px; font-weight: 600; color: #185FA5; min-width: 20px; padding-top: 2px; flex-shrink: 0; }
+.step-name { font-size: 11px; font-weight: 500; color: #888; margin-bottom: 3px; }
+.hint-box { border-left: 3px solid #378ADD; border-radius: 0 8px 8px 0; background: #f0f6fc; padding: 9px 13px; margin-top: 12px; font-size: 12px; color: #444; line-height: 1.6; }
+.hint-lbl { font-size: 10px; font-weight: 600; color: #185FA5; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+.prog-row { display: flex; align-items: center; gap: 10px; margin: 1rem 0; }
+.prog-wrap { flex: 1; height: 5px; background: #e8e7e2; border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; background: #1D9E75; border-radius: 3px; transition: width 0.3s; }
+.story-panel { background: #fff; border: 0.5px solid #ddd; border-radius: 12px; padding: 1.25rem; margin-top: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.story-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.875rem; }
+.story-title { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+.story-badge { font-size: 11px; padding: 3px 9px; border-radius: 8px; background: #E1F5EE; color: #085041; font-weight: 500; }
+.story-body { font-size: 13px; color: #555; line-height: 1.8; min-height: 80px; }
+.s-section { margin-bottom: 12px; }
+.s-section-lbl { font-size: 10px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+.s-line { display: block; color: #1a1a1a; margin-bottom: 5px; }
+.s-placeholder { color: #aaa; font-style: italic; font-size: 12px; }
+.btn-row { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+.btn { padding: 7px 14px; border-radius: 8px; border: 0.5px solid #ccc; font-size: 12px; cursor: pointer; background: #fff; color: #1a1a1a; }
+.btn:hover { background: #f0efe9; }
+.btn-p { background: #042C53; color: #B5D4F4; border-color: #185FA5; }
+.btn-p:hover { background: #0C447C; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="scenario-banner">
+    <div class="s-title">Your scenario</div>
+    <div class="s-name">Yogurt Category — Fresh Green Market, Chicago</div>
+    <div class="chips">
+      <span class="chip">Retailer: Fresh Green Market</span>
+      <span class="chip">Market: Chicago DMA</span>
+      <span class="chip">GPS: Health-Forward Families · Score 92</span>
+      <span class="chip">Opportunity: $9.8M / 3 yrs</span>
+      <span class="chip">Key rival: Marianos</span>
+    </div>
+  </div>
+
+  <div class="timer-row">
+    <div><div class="t-lbl">Elapsed</div><div class="t-disp" id="tel">00:00</div></div>
+    <div style="flex:1"></div>
+    <div style="text-align:right"><div class="t-lbl">Tasks done</div><div class="t-disp" id="tcount">0 / 13</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <button class="btn btn-p" id="startbtn" onclick="toggleTimer()">Start</button>
+      <button class="btn" onclick="resetAll()">Reset</button>
+    </div>
+  </div>
+
+  <div class="phase-nav" id="pnav"></div>
+  <div id="pcontainer"></div>
+
+  <div class="prog-row">
+    <span style="font-size:12px;color:#888">Overall progress</span>
+    <div class="prog-wrap"><div class="prog-fill" id="mprog" style="width:0%"></div></div>
+    <span style="font-size:12px;color:#888;min-width:32px;text-align:right" id="mpct">0%</span>
+  </div>
+
+  <div class="story-panel">
+    <div class="story-header">
+      <span class="story-title">Your growth story</span>
+      <span class="story-badge" id="story-badge">0 of 4 sections</span>
+    </div>
+    <div class="story-body" id="story-body">
+      <span class="s-placeholder">Complete tasks to build your growth story — each step unlocks a new sentence in your narrative.</span>
+    </div>
+    <div class="btn-row" id="story-btns" style="display:none">
+      <button class="btn btn-p" onclick="copyStory()">Copy growth story</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PHASES = [
+  {
+    label:"Strategy · 1–5",
+    title:"Layer 1 — Strategy",
+    sub:"0–15 min · Steps 1–5 · Consumer truth to category vision",
+    badge:"tb-blue",
+    storySectionLabel:"The strategy foundation",
+    hint:"Strategy prompts should always name the segment and the retailer. Vague inputs produce vague outputs. Push aiRica to connect consumer behavior to business opportunity at every step.",
+    steps:[
+      {num:"1", label:"Step 1 — Consumer & Shopper Insights", id:"s1",
+       task:"Ask aiRica to identify the top 3 unmet consumer needs AND the top 3 shopper friction points for the Chicago yogurt category at Fresh Green Market — and explain how they differ.",
+       story:"The Chicago yogurt shopper is health-motivated but underserved: demand for high-protein formats is up 34% YOY, snacking occasions run 16 points below the national benchmark, and innovation reaches shelves too slowly at Fresh Green Market. At the shelf, Health-Forward Families encounter out-of-stocks on 1-in-4 trips, find the brand range incomplete versus Marianos, and cannot navigate the set by occasion."},
+      {num:"2", label:"Step 2 — Shopper & Consumer Segmentation", id:"s2",
+       task:"Ask aiRica which segment has the highest yogurt basket size at Fresh Green Market and what drives it — and how that segment differs from the dominant segment at Walmart.",
+       story:"Health-Forward Families anchor Fresh Green Market's yogurt category with a $14.22 basket per trip, 2.4 shopping visits per week, and a total basket 2.3x larger than non-yogurt trips. This is the inverse of Walmart, where Value-Driven Stockers dominate — price-sensitive, promotion-dependent, and club-format oriented. Same category, two completely different strategies required."},
+      {num:"3", label:"Step 3 — Growth Potential Segment", id:"s3",
+       task:"Ask aiRica to reveal the Growth Potential Segment score for Fresh Green Market, name the 4 scoring dimensions, and quantify the incremental revenue opportunity.",
+       story:"Health-Forward Families score 92 on aiRica's Growth Potential model — the highest in the category — driven by high spend headroom, a significant frequency gap (2.1 trips/month vs. a 3.0 potential), and strong retailer fit at Fresh Green Market. They represent 28% of buyers but only 19% of category dollars: a $9.8M under-monetization gap to close over three years."},
+      {num:"4", label:"Step 4 — Transformative Growth Platforms", id:"s4",
+       task:"Ask aiRica which growth platform has the highest near-term ROI for Fresh Green Market and compare its payback period to the next-best platform alternative.",
+       story:"The Family Fuel platform — built around health, multi-user households, and breakfast-to-snack loading — delivers the fastest return: an 18–24 month payback versus 30–36 months for a Functional Performance-led approach at the same retailer. It maps directly to the Growth Potential Segment and plays to Fresh Green Market's existing strength with the Health-Forward Family shopper."},
+      {num:"5", label:"Step 5 — Category Growth Vision", id:"s5",
+       task:"Ask aiRica to generate the one-sentence Category Growth Vision for Fresh Green Market — then ask it to adjust for Marianos and explain what changes and why.",
+       story:"Fresh Green Market's category vision: 'Make Yogurt the Engine of Healthy Family Eating.' The strategic foundation is identical to Marianos — same segment, same platform — but the executional emphasis shifts: Fresh Green Market must close the assortment gap first; Marianos must defend and deepen the loyalty advantage it already holds."}
+    ]
+  },
+  {
+    label:"Planning · 6–10",
+    title:"Layer 2 — Planning",
+    sub:"15–30 min · Steps 6–10 · Vision to category plan",
+    badge:"tb-amber",
+    storySectionLabel:"The category plan",
+    hint:"Planning prompts should be comparative — always benchmark Fresh Green Market against Marianos. Ask aiRica to generate retailer-specific outputs, not generic category outputs. The plan is only as good as its specificity.",
+    steps:[
+      {num:"6", label:"Step 6 — Category Assessment", id:"s6",
+       task:"Ask aiRica which retailer is most vulnerable to yogurt dollar loss in Chicago and the 3 specific causes — then ask what happens to Fresh Green Market's share if nothing changes in 12 months.",
+       story:"Fresh Green Market is the most exposed retailer in Chicago: a 22-point assortment gap versus Marianos, multi-pack at only 41% of shelf versus a recommended 60–65%, and Greek multi-pack pricing running 8–12% above Marianos. Without intervention, aiRica projects a loss of 1.4 share points to Marianos and Costco over the next 12 months."},
+      {num:"7/8", label:"Steps 7/8 — Category Definition & Role", id:"s78",
+       task:"Ask aiRica why Fresh Green Market earns a Destination role — and why Trader Joe's also earns Destination despite far fewer SKUs. What does this reveal about how category role is truly assigned?",
+       story:"Fresh Green Market earns Destination status because Health-Forward Families shop there 2.4x per week specifically for yogurt variety and quality. Trader Joe's earns the same designation through a different route: narrow but deeply loyal Premium Explorers who don't cross-shop on yogurt at all. Category role is earned by loyalty depth, not SKU breadth."},
+      {num:"9/10", label:"Steps 9/10 — Objectives & Strategies", id:"s910",
+       task:"Ask aiRica to generate the top 3 SMART objectives for Fresh Green Market — then generate Walmart's objectives and explain why they must differ even though both retailers carry yogurt.",
+       story:"Fresh Green Market's objectives are GPS-anchored: grow yogurt dollar sales +8% in 12 months among Health-Forward Families, increase trip frequency from 2.1 to 2.6 per month, and close the assortment gap versus Marianos by Q2. Walmart's objectives are entirely different — defend against Sam's Club leakage, reduce promotional dependency, and maximize value multi-pack turns. Same category, fully retailer-specific plans."}
+    ]
+  },
+  {
+    label:"Execution · 11–12",
+    title:"Layer 3 — Execution",
+    sub:"30–42 min · Steps 11–12 · Plan to shelf",
+    badge:"tb-teal",
+    storySectionLabel:"The execution plan",
+    hint:"Execution prompts should be specific enough that someone could act on them tomorrow. If aiRica's output doesn't name a SKU, a shelf section, a media vehicle, or a dollar figure — push it until it does.",
+    steps:[
+      {num:"11", label:"Step 11 — Assortment, Pricing, Shelf, Promotion", id:"s11",
+       task:"Ask aiRica for the top 5 SKUs to add to Fresh Green Market immediately. Then ask how the yogurt shelf should be reorganized to serve the GPS shopper, and what the single most efficient promotional move is.",
+       story:"The immediate fix: add Chobani Greek Whole Milk Multi-Pack, Oikos Pro High-Protein 4-pack, Siggi's Plain 4% Full-Fat, Dannon Activia Multi-Benefit 4-pack, and Yoplait Kids Variety 8-pack — an estimated 4.8 incremental turns per week per facing. The shelf should be organized by consumption occasion (Family Fuel / Functional / Snacking+), not brand block. Promotionally, loyalty-linked multi-pack offers outperform TPRs: they drive trial without eroding margin."},
+      {num:"12", label:"Step 12 — Retail Media & Shopper Marketing", id:"s12",
+       task:"Ask aiRica how to allocate retail media budget across all 8 Chicago retailers to maximize GPS growth — and ask it to explain why Trader Joe's should receive zero paid media.",
+       story:"Retail media leads with Marianos (28%) and Fresh Green Market (22%) — the two highest-GPS-density retailers — followed by Walmart (18%), Target (14%), Costco and Sam's combined (10%), and Amazon (8%). Trader Joe's receives nothing: its Premium Explorer segment is loyalty-driven and responds negatively to promotional messaging. Paid media at Trader Joe's would undermine the very positioning that earns it destination status."}
+    ]
+  },
+  {
+    label:"Measure · 13",
+    title:"Layer 3 — Measure & Growth Story",
+    sub:"42–45 min · Step 13 · Close the loop",
+    badge:"tb-green",
+    storySectionLabel:"The growth story close",
+    hint:"The best closing prompts connect measurement back to strategy — not just 'are sales up?' but 'are we winning with the right segment, for the right reasons?' Ask aiRica what single leading indicator would cause it to recommend changing the plan entirely.",
+    steps:[
+      {num:"13", label:"Step 13 — Measuring Results", id:"s13",
+       task:"Ask aiRica how its Early Warning System detects when the plan is off-track — and what single metric would tell you fastest whether the Fresh Green Market strategy is working.",
+       story:"The single fastest signal: Health-Forward Family household penetration at Fresh Green Market, tracked 4-weekly via loyalty data. If this lags the target by more than 2 points, aiRica triggers an assortment or distribution alert — before the sales number moves. The strategy is working when the right segment is buying more, more often. That is the definition of category growth."}
+    ]
+  }
+];
+
+let running=false,secs=0,interval=null,checks={},curPhase=0;
+function pad(n){return String(n).padStart(2,'0');}
+
+function toggleTimer(){
+  if(running){clearInterval(interval);running=false;document.getElementById('startbtn').textContent='Resume';}
+  else{running=true;document.getElementById('startbtn').textContent='Pause';
+    interval=setInterval(()=>{secs++;const m=Math.floor(secs/60),s=secs%60;
+      document.getElementById('tel').textContent=pad(m)+':'+pad(s);autoPhase(m);},1000);}
+}
+function autoPhase(m){
+  const cut=[0,15,30,42];let a=0;
+  for(let i=cut.length-1;i>=0;i--){if(m>=cut[i]){a=i;break;}}
+  if(a!==curPhase){curPhase=a;renderNav();renderPhase(a);}
+}
+function resetAll(){
+  clearInterval(interval);running=false;secs=0;checks={};
+  document.getElementById('tel').textContent='00:00';
+  document.getElementById('startbtn').textContent='Start';
+  curPhase=0;renderNav();renderPhase(0);updateProg();renderStory();
+}
+function renderNav(){
+  document.getElementById('pnav').innerHTML=PHASES.map((p,i)=>
+    `<button class="pnav ${i===curPhase?'active':''}" onclick="switchPhase(${i})">${p.label}</button>`).join('');
+}
+function switchPhase(i){curPhase=i;renderNav();renderPhase(i);}
+function renderPhase(i){
+  const p=PHASES[i];
+  const html=p.steps.map(st=>{
+    const done=checks[st.id];
+    return `<li class="task-item">
+      <span class="t-step">S${st.num}</span>
+      <div class="t-check ${done?'done':''}" onclick="toggle('${st.id}',${i})">
+        ${done?'<svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+      </div>
+      <div class="t-body ${done?'done':''}">
+        <div class="step-name">${st.label}</div>
+        ${st.task}
+      </div>
+    </li>`;
+  }).join('');
+  document.getElementById('pcontainer').innerHTML=`<div class="phase-card">
+    <div class="ph-head">
+      <div><p class="ph-title">${p.title}</p><p class="ph-sub">${p.sub}</p></div>
+      <span class="tbadge ${p.badge}">${p.steps.length} step${p.steps.length>1?'s':''}</span>
+    </div>
+    <ul class="task-list">${html}</ul>
+    <div class="hint-box"><div class="hint-lbl">Prompting tip</div>${p.hint}</div>
+  </div>`;
+}
+function toggle(id,pi){checks[id]=!checks[id];renderPhase(pi);updateProg();renderStory();}
+function updateProg(){
+  const total=PHASES.reduce((a,p)=>a+p.steps.length,0);
+  const done=Object.values(checks).filter(Boolean).length;
+  const pct=Math.round(done/total*100);
+  document.getElementById('mprog').style.width=pct+'%';
+  document.getElementById('mpct').textContent=pct+'%';
+  document.getElementById('tcount').textContent=done+' / '+total;
+}
+function getStoryText(){
+  return PHASES.map(p=>{
+    const completed=p.steps.filter(st=>checks[st.id]);
+    if(!completed.length) return '';
+    return p.storySectionLabel.toUpperCase()+':\n'+completed.map(st=>st.story).join(' ');
+  }).filter(Boolean).join('\n\n');
+}
+function renderStory(){
+  const body=document.getElementById('story-body');
+  const badge=document.getElementById('story-badge');
+  const btns=document.getElementById('story-btns');
+  let sections=0,html='';
+  PHASES.forEach(p=>{
+    const completed=p.steps.filter(st=>checks[st.id]);
+    if(!completed.length) return;
+    sections++;
+    html+=`<div class="s-section"><div class="s-section-lbl">${p.storySectionLabel}</div>`;
+    completed.forEach(st=>{html+=`<span class="s-line">${st.story}</span>`;});
+    html+=`</div>`;
+  });
+  badge.textContent=sections+' of '+PHASES.length+' sections';
+  body.innerHTML=html||'<span class="s-placeholder">Complete tasks to build your growth story — each step unlocks a new sentence in your narrative.</span>';
+  btns.style.display=(sections===PHASES.length)?'flex':'none';
+}
+function copyStory(){
+  const text=getStoryText();
+  if(navigator.clipboard){navigator.clipboard.writeText(text).catch(()=>{});}
+  const btn=event.target;btn.textContent='Copied!';
+  setTimeout(()=>{btn.textContent='Copy growth story';},2000);
+}
+renderNav();renderPhase(0);updateProg();renderStory();
+</script>
+</body>
+</html>
